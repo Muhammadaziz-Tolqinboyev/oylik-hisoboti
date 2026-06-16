@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDP Junior - Ustozlar Oylik Tizimi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+        body { 
+            font-family: 'Inter', sans-serif; 
+            overflow: hidden; 
+            background-color: #0b1120; /* Darker modern background */
+            color: white; 
+        }
+        
+        /* Slide Transitions */
+        .slide {
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            transform: translateX(50px) scale(0.95);
+            pointer-events: none;
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Background Blob Animations */
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        .animate-blob {
+            animation: blob 15s infinite alternate;
+        }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
+        
+        /* Custom Scrollbar for smaller heights if needed */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        ::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.5); border-radius: 10px; }
+    </style>
+</head>
+<body class="h-screen w-screen relative">
+
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-[-1]">
+        <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-emerald-600/20 rounded-full blur-[120px] animate-blob mix-blend-screen"></div>
+        <div class="absolute top-[20%] right-[-10%] w-[40%] h-[40%] bg-cyan-600/20 rounded-full blur-[120px] animate-blob animation-delay-2000 mix-blend-screen"></div>
+        <div class="absolute bottom-[-20%] left-[20%] w-[50%] h-[50%] bg-indigo-600/20 rounded-full blur-[120px] animate-blob animation-delay-4000 mix-blend-screen"></div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="absolute top-0 left-0 w-full h-1.5 bg-slate-900 z-50">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all duration-500 ease-out w-0 shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
+    </div>
+
+    <!-- Navigation Overlay -->
+    <div class="absolute inset-0 pointer-events-none z-40 flex justify-between items-center px-4 md:px-8">
+        <button onclick="prevSlide()" class="pointer-events-auto w-14 h-14 rounded-full glass-panel hover:bg-slate-700/80 flex justify-center items-center text-slate-400 hover:text-white transition-all transform hover:scale-110 hover:border-emerald-500/30">
+            <i class="fas fa-chevron-left text-2xl"></i>
+        </button>
+        <button onclick="nextSlide()" class="pointer-events-auto w-14 h-14 rounded-full glass-panel hover:bg-slate-700/80 flex justify-center items-center text-slate-400 hover:text-white transition-all transform hover:scale-110 hover:border-emerald-500/30">
+            <i class="fas fa-chevron-right text-2xl"></i>
+        </button>
+    </div>
+
+    <!-- Slides Container -->
+    <div id="slider" class="relative w-full h-full p-6 md:p-16 flex justify-center items-center">
+
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <div class="text-center space-y-8 max-w-5xl px-4">
+                <div class="inline-flex items-center px-5 py-2 rounded-full bg-emerald-500/10 text-emerald-400 font-bold mb-4 text-sm tracking-widest border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.15)]">
+                    <i class="fas fa-rocket mr-2"></i> PDP JUNIOR - 2024
+                </div>
+                <h1 class="text-6xl md:text-8xl font-extrabold leading-tight tracking-tight">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500">
+                        Ustozlarni Rag'batlantirish
+                    </span><br>
+                    <span class="text-white">va Oylik Tizimi</span>
+                </h1>
+                <p class="text-xl md:text-3xl text-slate-400 font-light mt-8 max-w-3xl mx-auto">
+                    Sifatli ta'lim, mukammal natija va ota-onalar ishonchi.
+                </p>
+                <div class="mt-16 text-slate-500 animate-pulse flex items-center justify-center gap-3">
+                    Boshlash uchun <span class="bg-slate-800 px-3 py-1 rounded-md border border-slate-700 text-slate-300">➔</span> klaviaturasini ishlating
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Asosiy Maqsadlar -->
+        <div class="slide">
+            <div class="w-full max-w-6xl">
+                <h2 class="text-4xl md:text-5xl font-bold mb-12 text-center"><span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">Tizimning Asosiy Maqsadlari</span></h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <div class="glass-panel p-10 rounded-3xl hover:-translate-y-2 transition-transform duration-300 border-t-2 border-blue-500/30">
+                        <div class="w-16 h-16 bg-blue-500/20 rounded-2xl flex items-center justify-center text-blue-400 text-3xl mb-8 shadow-[0_0_15px_rgba(59,130,246,0.3)]">
+                            <i class="fas fa-users-rays"></i>
+                        </div>
+                        <h3 class="text-3xl font-bold mb-5 text-white">Ota-Onalar bilan Aloqa</h3>
+                        <p class="text-slate-300 leading-relaxed text-xl font-light">
+                            Ota-onalar bilan yaqin, do'stona va professional munosabatlar o'rnatish. Ta'lim jarayonida ularning bevosita ishtirokini ta'minlash.
+                        </p>
+                    </div>
+                    <div class="glass-panel p-10 rounded-3xl hover:-translate-y-2 transition-transform duration-300 border-t-2 border-purple-500/30">
+                        <div class="w-16 h-16 bg-purple-500/20 rounded-2xl flex items-center justify-center text-purple-400 text-3xl mb-8 shadow-[0_0_15px_rgba(168,85,247,0.3)]">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <h3 class="text-3xl font-bold mb-5 text-white">O'quvchilarni Saqlab Qolish</h3>
+                        <p class="text-slate-300 leading-relaxed text-xl font-light">
+                            Gruppalarda o'quvchilarning barqarorligini ta'minlash. Ularning qiziqishini orttirish va darslardan uzilib qolmasliklariga erishish.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: To'liq o'sish -->
+        <div class="slide">
+            <div class="w-full max-w-6xl">
+                <div class="mb-10 text-center">
+                    <div class="inline-block px-4 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold mb-3 border border-emerald-500/30">TO'LIQ O'SISH</div>
+                    <h2 class="text-4xl md:text-5xl font-bold text-white">Oylikni Bitta Darajaga Oshirish</h2>
+                    <p class="text-slate-400 mt-4 text-xl">Ushbu limitlardan oshmagan holatda Ustozning oyligi <b>1 ta pog'ona yuqoriga</b> ko'tariladi.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="glass-panel p-8 rounded-3xl border-b-4 border-emerald-400 text-center relative group overflow-hidden hover:bg-slate-800/50 transition-colors">
+                        <div class="absolute -top-6 -right-6 text-8xl text-emerald-500/5 transition-transform group-hover:scale-110 group-hover:rotate-12"><i class="fas fa-calendar-check"></i></div>
+                        <h3 class="text-2xl font-bold text-slate-200 mb-2 relative z-10">3 Oylikda</h3>
+                        <div class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-emerald-300 to-emerald-600 my-6 relative z-10">1<span class="text-3xl text-slate-500 font-normal">ta</span></div>
+                        <p class="text-slate-400 relative z-10">Maksimal ketishi mumkin bo'lgan o'quvchi</p>
+                    </div>
+                    <div class="glass-panel p-8 rounded-3xl border-b-4 border-emerald-500 text-center relative group overflow-hidden hover:bg-slate-800/50 transition-colors">
+                        <div class="absolute -top-6 -right-6 text-8xl text-emerald-500/5 transition-transform group-hover:scale-110 group-hover:rotate-12"><i class="fas fa-calendar-check"></i></div>
+                        <h3 class="text-2xl font-bold text-slate-200 mb-2 relative z-10">6 Oylikda</h3>
+                        <div class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-emerald-400 to-emerald-600 my-6 relative z-10">2<span class="text-3xl text-slate-500 font-normal">ta</span></div>
+                        <p class="text-slate-400 relative z-10">Maksimal ketishi mumkin bo'lgan o'quvchi</p>
+                    </div>
+                    <div class="glass-panel p-8 rounded-3xl border-b-4 border-emerald-600 text-center relative group overflow-hidden hover:bg-slate-800/50 transition-colors">
+                        <div class="absolute -top-6 -right-6 text-8xl text-emerald-500/5 transition-transform group-hover:scale-110 group-hover:rotate-12"><i class="fas fa-calendar-check"></i></div>
+                        <h3 class="text-2xl font-bold text-slate-200 mb-2 relative z-10">9 Oylikda</h3>
+                        <div class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-emerald-500 to-emerald-700 my-6 relative z-10">2<span class="text-3xl text-slate-500 font-normal">ta</span></div>
+                        <p class="text-slate-400 relative z-10">Maksimal ketishi mumkin bo'lgan o'quvchi</p>
+                    </div>
+                </div>
+                <div class="mt-10 mx-auto max-w-3xl glass-panel p-5 rounded-2xl flex items-center justify-center text-emerald-300 border border-emerald-500/20">
+                    <i class="fas fa-info-circle text-2xl mr-4"></i>
+                    <p class="text-lg">Muhim shart: Gruppadagi bolalar soni 12-15 ta bo'lishi kerak.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Yengillik bilan 1% o'sish -->
+        <div class="slide">
+            <div class="w-full max-w-6xl">
+                <div class="mb-10 text-center">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyan-500/20 text-cyan-400 font-semibold mb-3 border border-cyan-500/30">QISMAN O'SISH (+1%)</div>
+                    <h2 class="text-4xl md:text-5xl font-bold text-white">"Yengillik" Orqali O'sish</h2>
+                    <p class="text-slate-400 mt-4 text-xl">Tadbirlar a'lo darajada o'tgan, lekin ketgan bolalar soni asosiy limitdan <b>ozgina oshgan holatda.</b></p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                    <div class="glass-panel p-8 rounded-3xl border border-cyan-500/30 relative">
+                        <div class="absolute top-4 right-6 text-4xl text-cyan-500/20"><i class="fas fa-users-slash"></i></div>
+                        <h3 class="text-2xl font-bold text-white mb-6 border-b border-slate-700 pb-3">Ruxsat etilgan limitlar (1% uchun):</h3>
+                        <ul class="space-y-4">
+                            <li class="flex justify-between items-center text-slate-300 text-lg bg-slate-800/40 p-3 rounded-lg"><span class="flex items-center"><i class="fas fa-circle-notch text-cyan-400 mr-3"></i> 3 oylikda:</span> <span class="font-bold text-cyan-300">2 tagacha ketsa</span></li>
+                            <li class="flex justify-between items-center text-slate-300 text-lg bg-slate-800/40 p-3 rounded-lg"><span class="flex items-center"><i class="fas fa-circle-notch text-cyan-400 mr-3"></i> 6 oylikda:</span> <span class="font-bold text-cyan-300">3 tagacha ketsa</span></li>
+                            <li class="flex justify-between items-center text-slate-300 text-lg bg-slate-800/40 p-3 rounded-lg"><span class="flex items-center"><i class="fas fa-circle-notch text-cyan-400 mr-3"></i> 9 oylikda:</span> <span class="font-bold text-cyan-300">3 tagacha ketsa</span></li>
+                            <li class="flex justify-between items-center text-slate-300 text-lg bg-slate-800/40 p-3 rounded-lg"><span class="flex items-center"><i class="fas fa-circle-notch text-cyan-400 mr-3"></i> 12 oylikda:</span> <span class="font-bold text-cyan-300">1 tagacha ketsa</span></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <div class="bg-gradient-to-br from-cyan-900/60 to-blue-900/40 p-8 rounded-3xl border-l-4 border-cyan-400 shadow-2xl relative overflow-hidden">
+                            <div class="absolute -right-6 -top-6 opacity-10 text-9xl"><i class="fas fa-arrow-trend-up"></i></div>
+                            <h4 class="text-2xl font-bold text-cyan-300 mb-3">Natija: Faqat 1% o'sish</h4>
+                            <p class="text-slate-300 text-lg mb-6">Mehnatni qadrlash maqsadida daraja to'liq pog'onaga emas, balki qisman <b class="text-cyan-400 text-xl">+1% ga</b> ko'tariladi.</p>
+                            
+                            <div class="flex items-center justify-center bg-slate-900/60 py-4 rounded-xl shadow-inner text-2xl">
+                                <span class="font-bold text-white">18%</span>
+                                <div class="mx-6 text-cyan-500 animate-pulse"><i class="fas fa-long-arrow-alt-right"></i></div>
+                                <span class="font-bold text-cyan-400 bg-cyan-500/20 px-4 py-1 rounded-lg">19%</span>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel p-5 rounded-2xl flex items-start border-l-4 border-amber-500">
+                            <i class="fas fa-exclamation-triangle text-amber-500 text-2xl mr-4 mt-1"></i>
+                            <p class="text-slate-300 text-base leading-relaxed">
+                                <b class="text-amber-400">Diqqat:</b> Eng yuqori <b>25%</b> darajadagi ustozlarning oyligi o'z o'rnida qoladi, ularga bu o'sish ta'sir qilmaydi.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: KPI Tizimi -->
+        <div class="slide">
+            <div class="w-full max-w-6xl text-center">
+                <div class="inline-block px-4 py-1 rounded-full bg-amber-500/20 text-amber-400 font-semibold mb-3 border border-amber-500/30">MAXSUS BONUS</div>
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 text-white">100% Natija uchun KPI</h2>
+                <p class="text-slate-400 mb-12 text-xl max-w-3xl mx-auto">Agar davr mobaynida <b>umuman bola ketmasa</b>, har bir guruh uchun quyidagi maxsus ustamalar to'lanadi:</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="glass-panel p-8 rounded-3xl border border-amber-500/20 hover:border-amber-400 hover:-translate-y-2 transition-all duration-300">
+                        <p class="text-amber-400/80 font-bold mb-4 tracking-widest text-sm">1-3 OYLIK</p>
+                        <div class="text-4xl font-black text-amber-400 mb-2">500k</div>
+                        <p class="text-sm text-slate-500 uppercase tracking-wide">so'm / guruh</p>
+                    </div>
+                    <div class="glass-panel p-8 rounded-3xl border border-amber-500/20 hover:border-amber-400 hover:-translate-y-2 transition-all duration-300">
+                        <p class="text-amber-400/80 font-bold mb-4 tracking-widest text-sm">4-6 OYLIK</p>
+                        <div class="text-4xl font-black text-amber-400 mb-2">800k</div>
+                        <p class="text-sm text-slate-500 uppercase tracking-wide">so'm / guruh</p>
+                    </div>
+                    <div class="glass-panel p-8 rounded-3xl border border-amber-500/30 hover:border-amber-400 hover:-translate-y-2 transition-all duration-300 transform md:scale-105 shadow-[0_0_20px_rgba(245,158,11,0.15)]">
+                        <p class="text-amber-400 font-bold mb-4 tracking-widest text-sm">7-9 OYLIK</p>
+                        <div class="text-4xl font-black text-amber-400 mb-2">1.0 mln</div>
+                        <p class="text-sm text-slate-500 uppercase tracking-wide">so'm / guruh</p>
+                    </div>
+                    <div class="glass-panel p-8 rounded-3xl border border-amber-400 hover:-translate-y-2 transition-all duration-300 transform md:scale-110 shadow-[0_0_30px_rgba(245,158,11,0.25)] bg-gradient-to-b from-amber-500/10 to-transparent">
+                        <p class="text-amber-400 font-bold mb-4 tracking-widest text-sm">10-12 OYLIK</p>
+                        <div class="text-4xl font-black text-amber-400 mb-2">1.2 mln</div>
+                        <p class="text-sm text-slate-500 uppercase tracking-wide">so'm / guruh</p>
+                    </div>
+                </div>
+                
+                <div class="mt-12 inline-flex justify-center">
+                    <div class="bg-slate-800/80 border border-slate-600 text-slate-300 px-8 py-4 rounded-2xl flex items-center shadow-lg">
+                        <i class="fas fa-check-double text-amber-400 text-2xl mr-4"></i>
+                        <span class="text-lg">KPI ga ega bo'lish uchun guruhda kamida <b class="text-white">8 tadan ko'p</b> o'quvchi bo'lishi shart.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Jarima - Daraja Tushishi -->
+        <div class="slide">
+            <div class="w-full max-w-6xl">
+                <div class="mb-10 text-center">
+                    <div class="inline-block px-4 py-1 rounded-full bg-rose-500/20 text-rose-400 font-semibold mb-3 border border-rose-500/30">TO'LIQ TUSHISH</div>
+                    <h2 class="text-4xl md:text-5xl font-bold text-white">Daraja Pastlashi (Jarima)</h2>
+                    <p class="text-slate-400 mt-4 text-xl">Agar ketgan bolalar soni belgilangan asosiy yengillik limitlaridan ham oshib ketsa.</p>
+                </div>
+                
+                <div class="flex flex-col md:flex-row gap-10 items-center justify-center">
+                    <!-- Rules -->
+                    <div class="glass-panel p-8 rounded-3xl w-full md:w-1/2 border-t-2 border-rose-500/40">
+                        <h3 class="text-2xl font-bold mb-6 text-rose-400"><i class="fas fa-exclamation-circle mr-2"></i> Qachon daraja tushadi?</h3>
+                        <ul class="space-y-5">
+                            <li class="flex items-center text-slate-300 text-lg bg-slate-800/40 p-3 rounded-xl">
+                                <div class="w-10 h-10 rounded-full bg-rose-500/20 flex items-center justify-center mr-4 text-rose-400"><i class="fas fa-times"></i></div>
+                                3 oylikda > 2 tadan ko'p ketsa
+                            </li>
+                            <li class="flex items-center text-slate-300 text-lg bg-slate-800/40 p-3 rounded-xl">
+                                <div class="w-10 h-10 rounded-full bg-rose-500/20 flex items-center justify-center mr-4 text-rose-400"><i class="fas fa-times"></i></div>
+                                6 oylikda > 3 tadan ko'p ketsa
+                            </li>
+                            <li class="flex items-center text-slate-300 text-lg bg-slate-800/40 p-3 rounded-xl">
+                                <div class="w-10 h-10 rounded-full bg-rose-500/20 flex items-center justify-center mr-4 text-rose-400"><i class="fas fa-times"></i></div>
+                                9 oylikda > 3 tadan ko'p ketsa
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Tiers -->
+                    <div class="w-full md:w-1/2 flex flex-col items-center">
+                        <h3 class="text-2xl font-bold mb-6 text-slate-200">Darajalar Ierarxiyasi</h3>
+                        <div class="w-full max-w-sm space-y-2 relative">
+                            <div class="bg-slate-700/80 backdrop-blur-md p-4 text-center rounded-xl font-bold text-white text-xl border border-slate-600 z-10 relative shadow-lg">25%</div>
+                            <div class="text-center text-rose-500/70 h-6 flex flex-col justify-center"><i class="fas fa-chevron-down animate-bounce"></i></div>
+                            <div class="bg-slate-700/80 backdrop-blur-md p-4 text-center rounded-xl font-bold text-white text-xl border border-slate-600 z-10 relative shadow-lg">22%</div>
+                            <div class="text-center text-rose-500/70 h-6 flex flex-col justify-center"><i class="fas fa-chevron-down animate-bounce" style="animation-delay: 0.1s"></i></div>
+                            <div class="bg-slate-700/80 backdrop-blur-md p-4 text-center rounded-xl font-bold text-white text-xl border border-slate-600 z-10 relative shadow-lg">20%</div>
+                            <div class="text-center text-rose-500/70 h-6 flex flex-col justify-center"><i class="fas fa-chevron-down animate-bounce" style="animation-delay: 0.2s"></i></div>
+                            <div class="bg-slate-900 border-2 border-slate-700 p-4 text-center rounded-xl font-bold text-slate-400 shadow-inner">
+                                18% <span class="text-sm block font-normal mt-1 text-slate-500">Minimal daraja (Tushmaydi)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Yengillik (Tushishdan saqlash) -->
+        <div class="slide">
+            <div class="w-full max-w-6xl">
+                <div class="mb-10 text-center">
+                    <div class="inline-block px-4 py-1 rounded-full bg-yellow-500/20 text-yellow-400 font-semibold mb-3 border border-yellow-500/30">QISMAN TUSHISH (-1%)</div>
+                    <h2 class="text-4xl md:text-5xl font-bold text-white">"Soft-Drop" Yengilligi</h2>
+                    <p class="text-slate-400 mt-4 text-xl">Bola ketishi <b>juda ko'payib ketgan</b>, biroq Ustozning <b>Tadbirlari a'lo o'tgan bo'lsa:</b></p>
+                </div>
+                
+                <div class="glass-panel p-10 rounded-3xl relative overflow-hidden border-t-2 border-yellow-500/40">
+                    <div class="absolute -right-10 -bottom-10 text-[200px] text-yellow-500/5 rotate-12"><i class="fas fa-shield-alt"></i></div>
+                    
+                    <div class="flex flex-col lg:flex-row items-center gap-12 relative z-10">
+                        <div class="w-full lg:w-1/2">
+                            <h3 class="text-3xl font-bold mb-6 text-yellow-400">To'liq emas, faqat -1% ga tushadi</h3>
+                            <p class="text-slate-300 leading-relaxed text-lg mb-6">
+                                Biz ota-onalar bilan ishlashdagi faollikni qadrlaymiz. Agar natija pastlashgan bo'lsada, tadbirlar zo'r chiqqan bo'lsa, jazo yengillashtiriladi.
+                            </p>
+                            <div class="bg-slate-900/80 p-5 rounded-2xl border-l-4 border-yellow-500 shadow-inner">
+                                <p class="text-slate-400"><i class="fas fa-lock text-yellow-500 mr-2"></i> <b>18% lik ustozlar</b> uchun oylik pastga tushirilmaydi, doim o'z o'rnida qoladi.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="w-full lg:w-1/2">
+                            <div class="bg-slate-900/60 rounded-3xl p-8 border border-slate-700 shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+                                <h4 class="text-center text-slate-400 mb-6 uppercase text-sm font-bold tracking-widest">Darajalar Yengilligi Misoli</h4>
+                                <div class="flex items-center justify-between mb-6 pb-6 border-b border-slate-800">
+                                    <span class="text-2xl font-bold text-white bg-slate-800 px-4 py-2 rounded-lg">25%</span>
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-rose-500/50 line-through text-sm mb-1">22% ga emas</span>
+                                        <i class="fas fa-long-arrow-alt-right text-slate-500"></i>
+                                    </div>
+                                    <span class="text-3xl font-bold text-yellow-400 bg-yellow-500/10 px-5 py-2 rounded-lg border border-yellow-500/20">24%</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-2xl font-bold text-white bg-slate-800 px-4 py-2 rounded-lg">22%</span>
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-rose-500/50 line-through text-sm mb-1">20% ga emas</span>
+                                        <i class="fas fa-long-arrow-alt-right text-slate-500"></i>
+                                    </div>
+                                    <span class="text-3xl font-bold text-yellow-400 bg-yellow-500/10 px-5 py-2 rounded-lg border border-yellow-500/20">21%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Istisnolar -->
+        <div class="slide">
+            <div class="w-full max-w-6xl">
+                <div class="mb-10 text-center">
+                    <h2 class="text-4xl md:text-5xl font-bold text-white"><i class="fas fa-shield-check text-emerald-400 mr-3"></i> Istisnolar Kategoriya</h2>
+                    <p class="text-slate-400 mt-4 text-xl">Ushbu uzrli sabablar to'liq o'rganilib tasdiqlansa, o'quvchi ketishi <b>Ustozning statistikasiga ta'sir qilmaydi (Minus emas).</b></p>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="glass-panel p-6 rounded-2xl flex items-start group hover:bg-slate-800/60 transition-colors">
+                        <div class="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center text-red-400 mr-5 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-heartbeat text-xl"></i></div>
+                        <div>
+                            <h4 class="font-bold text-white mb-2 text-lg">Sog'ligi</h4>
+                            <p class="text-sm text-slate-400 leading-relaxed">O'quvchining sog'lig'idagi muammolar tufayli o'qishni to'xtatishi.</p>
+                        </div>
+                    </div>
+                    <div class="glass-panel p-6 rounded-2xl flex items-start group hover:bg-slate-800/60 transition-colors">
+                        <div class="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-400 mr-5 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-truck-moving text-xl"></i></div>
+                        <div>
+                            <h4 class="font-bold text-white mb-2 text-lg">Ko'chib ketish</h4>
+                            <p class="text-sm text-slate-400 leading-relaxed">Oila boshqa shaharga yoki uzoq hududga yashash uchun ko'chib ketsa.</p>
+                        </div>
+                    </div>
+                    <div class="glass-panel p-6 rounded-2xl flex items-start group hover:bg-slate-800/60 transition-colors">
+                        <div class="w-12 h-12 rounded-full bg-green-500/10 flex items-center justify-center text-green-400 mr-5 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-wallet text-xl"></i></div>
+                        <div>
+                            <h4 class="font-bold text-white mb-2 text-lg">Moliyaviy holat</h4>
+                            <p class="text-sm text-slate-400 leading-relaxed">To'lov qilish imkoniyati umuman yo'qligi va qiyinchilik tasdiqlansa.</p>
+                        </div>
+                    </div>
+                    <div class="glass-panel p-6 rounded-2xl flex items-start group hover:bg-slate-800/60 transition-colors">
+                        <div class="w-12 h-12 rounded-full bg-orange-500/10 flex items-center justify-center text-orange-400 mr-5 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-school text-xl"></i></div>
+                        <div>
+                            <h4 class="font-bold text-white mb-2 text-lg">Maktab smenasi</h4>
+                            <p class="text-sm text-slate-400 leading-relaxed">Maktabdagi dars vaqtlari markaz vaqti bilan noqulay to'qnashib qolsa.</p>
+                        </div>
+                    </div>
+                    <div class="glass-panel p-6 rounded-2xl flex items-start group hover:bg-slate-800/60 transition-colors">
+                        <div class="w-12 h-12 rounded-full bg-purple-500/10 flex items-center justify-center text-purple-400 mr-5 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-car-side text-xl"></i></div>
+                        <div>
+                            <h4 class="font-bold text-white mb-2 text-lg">Transport</h4>
+                            <p class="text-sm text-slate-400 leading-relaxed">Kichik yoshli (6-8 yosh Robotexnika) bolalarni uzoqdan olib kelish imkoni bo'lmasa.</p>
+                        </div>
+                    </div>
+                    <div class="glass-panel p-6 rounded-2xl flex items-start border border-emerald-500/30 bg-emerald-900/10 group hover:bg-emerald-900/20 transition-colors">
+                        <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 mr-5 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-undo text-xl"></i></div>
+                        <div>
+                            <h4 class="font-bold text-emerald-400 mb-2 text-lg">VS dan Qaytish</h4>
+                            <p class="text-sm text-slate-300 leading-relaxed">Vaqtinchalik stop (VS) qilib, qaytib yana <b>aynan o'z ustoziga</b> qo'shilsa.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Slide Indicators -->
+    <div class="absolute bottom-6 left-0 w-full flex justify-center z-40">
+        <div id="indicators" class="flex gap-3 bg-slate-900/50 backdrop-blur-sm px-6 py-3 rounded-full border border-slate-700">
+            <!-- Indicators injected by JS -->
+        </div>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+        const progressBar = document.getElementById('progress-bar');
+        const indicatorsContainer = document.getElementById('indicators');
+
+        // Create indicators dynamically based on total slides
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = `w-3 h-3 rounded-full cursor-pointer transition-all duration-300 ${i === 0 ? 'bg-emerald-400 w-8' : 'bg-slate-600 hover:bg-slate-400'}`;
+            dot.onclick = () => goToSlide(i);
+            indicatorsContainer.appendChild(dot);
+        }
+        const dots = indicatorsContainer.children;
+
+        function updateUI() {
+            // Update slides
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    slide.style.transform = 'translateX(0) scale(1)';
+                } else {
+                    slide.classList.remove('active');
+                    slide.style.transform = index < currentSlide ? 'translateX(-100px) scale(0.9)' : 'translateX(100px) scale(0.9)';
+                }
+            });
+
+            // Update progress bar
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Update indicators
+            Array.from(dots).forEach((dot, index) => {
+                if (index === currentSlide) {
+                    dot.className = 'h-3 rounded-full cursor-pointer transition-all duration-500 bg-emerald-400 w-8 shadow-[0_0_8px_rgba(52,211,153,0.8)]';
+                } else {
+                    dot.className = 'w-3 h-3 rounded-full cursor-pointer transition-all duration-300 bg-slate-600 hover:bg-slate-400';
+                }
+            });
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateUI();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateUI();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateUI();
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        // Initialize UI
+        updateUI();
+    </script>
+</body>
+</html>
